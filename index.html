@@ -242,7 +242,7 @@ $('save').onclick = () => {
   cfg.key = $('key').value.trim();
   cfg.uname = $('uname').value.trim() || 'জিতু';
   cfg.lang = $('lang').value;
-  cfg.model = $('model').value.trim() || 'gemini-2.5-flash';
+  cfg.model = $('model').value.trim() || 'gemini-3.5-flash';
   store.set('sh_key', cfg.key); store.set('sh_uname', cfg.uname);
   store.set('sh_lang', cfg.lang); store.set('sh_model', cfg.model);
   $('settings').style.display = 'none';
