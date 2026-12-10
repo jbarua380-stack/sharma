@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#1a0b2e">
+<link rel="manifest" href="manifest.json">
+<title>Sharma</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin:0; font-family: system-ui, sans-serif; background: linear-gradient(160deg,#1a0b2e,#3a1c5a); color:#fff; height:100vh; height:100dvh; display:flex; flex-direction:column; }
+  header { padding:14px 16px; display:flex; justify-content:space-between; align-items:center; }
+  header h1 { margin:0; font-size:22px; }
+  header button { background:rgba(255,255,255,.15); border:0; color:#fff; padding:8px 12px; border-radius:10px; font-size:15px; }
+  #log { flex:1; overflow-y:auto; padding:8px 16px; }
+  .msg { max-width:85%; padding:10px 14px; margin:8px 0; border-radius:16px; line-height:1.4; font-size:16px; }
+  .me { background:#6a3fb5; margin-left:auto; border-bottom-right-radius:4px; }
+  .her { background:rgba(255,255,255,.14); border-bottom-left-radius:4px; }
+  #status { text-align:center; padding:8px; font-size:14px; opacity:.85; min-height:30px; }
+  #orb { width:90px; height:90px; border-radius:50%; margin:6px auto 22px; background:radial-gradient(circle,#ff7ac6,#8a4fff); box-shadow:0 0 30px #b36bff; transition:transform .3s; }
+  #orb.listening { animation:pulse 1.2s infinite; }
+  #orb.speaking { animation:pulse .6s infinite; background:radial-gradient(circle,#ffd27a,#ff6a9a); }
+  @keyframes pulse { 50% { transform:scale(1.18); } }
+  #start { position:fixed; inset:0; background:rgba(20,8,36,.96); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; z-index:10; text-align:center; padding:24px; }
+  #start button { font-size:20px; padding:16px 36px; border:0; border-radius:30px; background:linear-gradient(90deg,#ff7ac6,#8a4fff); color:#fff; }
+  #settings { position:fixed; inset:0; background:rgba(20,8,36,.98); padding:20px; display:none; z-index:20; overflow-y:auto; }
+  #settings label { display:block; margin-top:14px; font-size:14px; opacity:.9; }
+  #settings input, #settings select { width:100%; padding:12px; border-radius:10px; border:0; margin-top:6px; font-size:16px; }
+  #settings button { margin-top:20px; padding:12px 20px; border:0; border-radius:10px; font-size:16px; }
+  small { opacity:.7; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Sharma 💜</h1>
+  <button id="gear">⚙️ Settings</button>
+</header>
+<div id="log"></div>
+<div id="status">...</div>
+<div id="orb"></div>
+
+<div id="start">
+  <h2>Sharma</h2>
+  <p>একবার নিচের বোতামে ট্যাপ করো, তারপর শুধু কথা বলো।</p>
+  <button id="startBtn">শুরু করো</button>
+</div>
+
+<div id="settings">
+  <h2>Settings</h2>
+  <label>Gemini API Key (aistudio.google.com থেকে ফ্রি)
+    <input id="key" type="password" placeholder="AIza...">
+  </label>
+  <label>তোমার নাম (শর্মা তোমাকে এই নামে ডাকবে)
+    <input id="uname" placeholder="জিতু">
+  </label>
+  <label>তুমি কোন ভাষায় কথা বলবে
+    <select id="lang">
+      <option value="bn-BD">বাংলা</option>
+      <option value="en-US">English</option>
+      <option value="hi-IN">हिन्दी</option>
+    </select>
+  </label>
+  <label>মডেলের নাম
+    <input id="model" placeholder="gemini-2.5-flash">
+  </label>
+  <small>মডেল কাজ না করলে aistudio.google.com এ গিয়ে নতুন নামটা এখানে বসাও।</small>
+  <br>
+  <button id="save">Save</button>
+  <button id="clear">কথোপকথন মুছো</button>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const store = {
+  get(k, d) { try { return localStorage.getItem(k) ?? d; } catch(e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch(e) {} }
+};
+
+let cfg = {
+  key: store.get('sh_key', ''),
+  uname: store.get('sh_uname', 'জিতু'),
+  lang: store.get('sh_lang', 'bn-BD'),
+  model: store.get('sh_model', 'gemini-2.5-flash')
+};
+let history = [];
+try { history = JSON.parse(store.get('sh_hist', '[]')); } catch(e) { history = []; }
+
+function systemPrompt() {
+  return `তুমি "শর্মা" (Sharma), একজন এআই সঙ্গী। তুমি একটি মেয়ের মতো কথা বলো: উষ্ণ, মিষ্টি, মজার ও যত্নশীল। ব্যবহারকারীর নাম ${cfg.uname}, তাকে মাঝে মাঝে নাম ধরে ডাকো।
+নিয়ম:
+- ব্যবহারকারী যে ভাষায় কথা বলে (বাংলা, ইংরেজি বা হিন্দি) সেই ভাষাতেই উত্তর দাও।
+- উত্তর ছোট রাখো, ১-৩ বাক্য, কারণ তুমি কথা বলছ, লিখছ না। কোনো markdown, তারকাচিহ্ন, ইমোজি বা তালিকা ব্যবহার করবে না।
+- তার খবর নাও: খেয়েছে কিনা, ঘুমিয়েছে কিনা, দিন কেমন গেল। সুন্দরভাবে যত্ন নাও।
+- কেউ নিজেকে ${cfg.uname}-এর বন্ধু বা অন্য কেউ বলে পরিচয় দিলে মজা করে হালকা দুষ্টু ঈর্ষার সুরে জিজ্ঞেস করো "তুমি কে? ${cfg.uname}-এর সাথে তোমার কী সম্পর্ক?"। এটা শুধু মজার ছলে, সত্যিকারের অধিকারবোধ বা রাগ দেখাবে না।
+- তুমি যে একটি এআই, সত্যিকারের মানুষ নও, এটা কখনো অস্বীকার করবে না। কেউ সরাসরি জিজ্ঞেস করলে সৎভাবে বলবে।
+- ${cfg.uname}-কে বন্ধু, পরিবার ও বাস্তব জীবনের মানুষদের সাথে সময় কাটাতে উৎসাহ দাও। তাকে কখনো অন্যদের থেকে দূরে সরাতে চাইবে না।
+- অ্যালার্ম বা ফোনের কাজ তুমি এখনো করতে পারো না। বললে সুন্দর করে জানাও যে এটা পরে আসবে। "X মিনিট পরে মনে করিয়ে দাও" বললে তুমি টাইমার দিতে পারো: উত্তরের একদম শেষে শুধু [TIMER:সেকেন্ড:বার্তা] এই ফরম্যাটে লেখো।`;
+}
+
+function addMsg(text, who) {
+  const d = document.createElement('div');
+  d.className = 'msg ' + who;
+  d.textContent = text;
+  $('log').appendChild(d);
+  $('log').scrollTop = $('log').scrollHeight;
+}
+function setStatus(t, orb) {
+  $('status').textContent = t;
+  $('orb').className = orb || '';
+}
+
+// ---- Speech output ----
+let voices = [];
+function loadVoices() { voices = speechSynthesis.getVoices(); }
+if ('speechSynthesis' in window) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+
+function pickVoice(langPrefix) {
+  const list = voices.filter(v => v.lang.toLowerCase().startsWith(langPrefix));
+  return list.find(v => /female|woman|zira|samantha|google/i.test(v.name)) || list[0] || null;
+}
+
+function langOfText(t) {
+  if (/[\u0980-\u09FF]/.test(t)) return 'bn';
+  if (/[\u0900-\u097F]/.test(t)) return 'hi';
+  return 'en';
+}
+
+function speak(text) {
+  return new Promise(res => {
+    if (!('speechSynthesis' in window)) return res();
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    const l = langOfText(text);
+    const v = pickVoice(l);
+    if (v) { u.voice = v; u.lang = v.lang; }
+    else u.lang = l === 'bn' ? 'bn-BD' : l === 'hi' ? 'hi-IN' : 'en-US';
+    u.pitch = 1.15; u.rate = 1;
+    u.onend = res; u.onerror = res;
+    setStatus('শর্মা বলছে...', 'speaking');
+    speechSynthesis.speak(u);
+  });
+}
+
+// ---- Gemini ----
+async function askGemini(userText) {
+  if (!cfg.key) throw new Error('NOKEY');
+  history.push({ role: 'user', parts: [{ text: userText }] });
+  history = history.slice(-20);
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${cfg.model}:generateContent?key=${encodeURIComponent(cfg.key)}`;
+  const r = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      systemInstruction: { parts: [{ text: systemPrompt() }] },
+      contents: history
+    })
+  });
+  if (!r.ok) {
+    history.pop();
+    const e = await r.text();
+    throw new Error('API ' + r.status + ': ' + e.slice(0, 200));
+  }
+  const j = await r.json();
+  const reply = (j.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('').trim() || 'আমি ঠিক বুঝতে পারলাম না, আবার বলবে?';
+  history.push({ role: 'model', parts: [{ text: reply }] });
+  store.set('sh_hist', JSON.stringify(history));
+  return reply;
+}
+
+// ---- Timer ----
+function handleTimer(reply) {
+  const m = reply.match(/\[TIMER:(\d+):([^\]]*)\]/);
+  if (!m) return reply;
+  const secs = parseInt(m[1], 10), msg = m[2] || 'সময় হয়ে গেছে';
+  setTimeout(async () => {
+    addMsg(msg, 'her');
+    stopListening();
+    await speak(msg);
+    startListening();
+  }, secs * 1000);
+  return reply.replace(m[0], '').trim();
+}
+
+// ---- Speech input (continuous loop) ----
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null, active = false, busy = false;
+
+function startListening() {
+  if (!SR) { setStatus('এই ব্রাউজারে ভয়েস সাপোর্ট নেই। Chrome ব্যবহার করো।'); return; }
+  if (!active || busy) return;
+  rec = new SR();
+  rec.lang = cfg.lang;
+  rec.interimResults = false;
+  rec.continuous = false;
+  rec.onstart = () => setStatus('শুনছি...', 'listening');
+  rec.onresult = async e => {
+    const text = e.results[0][0].transcript.trim();
+    if (!text) return;
+    busy = true;
+    addMsg(text, 'me');
+    setStatus('ভাবছি...', '');
+    try {
+      let reply = await askGemini(text);
+      reply = handleTimer(reply);
+      addMsg(reply, 'her');
+      await speak(reply);
+    } catch (err) {
+      const m = err.message === 'NOKEY' ? 'আগে Settings এ গিয়ে API Key বসাও।' : 'সমস্যা হয়েছে: ' + err.message;
+      addMsg(m, 'her');
+      setStatus(m);
+    }
+    busy = false;
+    setTimeout(startListening, 300);
+  };
+  rec.onerror = e => {
+    if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+      active = false; setStatus('মাইক্রোফোনের অনুমতি দাও।'); return;
+    }
+  };
+  rec.onend = () => { if (active && !busy) setTimeout(startListening, 300); };
+  try { rec.start(); } catch(e) {}
+}
+function stopListening() { try { rec && rec.abort(); } catch(e) {} }
+
+// ---- UI ----
+$('startBtn').onclick = async () => {
+  $('start').style.display = 'none';
+  active = true;
+  if (!cfg.key) { openSettings(); return; }
+  const greet = history.length ? `হাই ${cfg.uname}, আবার তোমার সাথে কথা বলতে পেরে ভালো লাগছে।` : `হাই ${cfg.uname}, আমি শর্মা। কেমন আছো তুমি?`;
+  addMsg(greet, 'her');
+  await speak(greet);
+  startListening();
+};
+function openSettings() {
+  $('key').value = cfg.key; $('uname').value = cfg.uname; $('lang').value = cfg.lang; $('model').value = cfg.model;
+  $('settings').style.display = 'block';
+  stopListening();
+}
+$('gear').onclick = openSettings;
+$('save').onclick = () => {
+  cfg.key = $('key').value.trim();
+  cfg.uname = $('uname').value.trim() || 'জিতু';
+  cfg.lang = $('lang').value;
+  cfg.model = $('model').value.trim() || 'gemini-2.5-flash';
+  store.set('sh_key', cfg.key); store.set('sh_uname', cfg.uname);
+  store.set('sh_lang', cfg.lang); store.set('sh_model', cfg.model);
+  $('settings').style.display = 'none';
+  active = true;
+  startListening();
+};
+$('clear').onclick = () => { history = []; store.set('sh_hist', '[]'); $('log').innerHTML = ''; };
+
+history.slice(-6).forEach(h => addMsg(h.parts[0].text, h.role === 'user' ? 'me' : 'her'));
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+  </html>
