@@ -252,7 +252,10 @@ $('save').onclick = () => {
 $('clear').onclick = () => { history = []; store.set('sh_hist', '[]'); $('log').innerHTML = ''; };
 
 history.slice(-6).forEach(h => addMsg(h.parts[0].text, h.role === 'user' ? 'me' : 'her'));
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});<div style="display: flex; gap: 10px; margin-top: 10px;">
+    <input type="text" id="userInput" placeholder="লিখুন..." style="flex-grow: 1; padding: 8px;">
+    <button onclick="handleSend()" style="padding: 8px 15px;">পাঠান</button>
+</div>
 </script>
 </body>
   </html>
