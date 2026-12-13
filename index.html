@@ -36,16 +36,61 @@
   #settings input, #settings select { width:100%; padding:12px; border-radius:10px; border:0; margin-top:6px; font-size:16px; }
   #settings button { margin-top:20px; padding:12px 20px; border:0; border-radius:10px; font-size:16px; }
   small { opacity:.7; }
+  #hud { display:flex; align-items:center; justify-content:space-between; gap:6px; margin:0 12px 6px; padding:8px 10px; border:1px solid rgba(120,200,255,.35); border-radius:16px; background:linear-gradient(180deg,rgba(10,30,60,.55),rgba(10,10,30,.55)); box-shadow:0 0 18px rgba(80,170,255,.18) inset; }
+  #hud.off { display:none; }
+  #globe { width:92px; height:92px; flex-shrink:0; }
+  #avatarWrap { position:relative; width:92px; height:92px; flex-shrink:0; }
+  #avatar { position:absolute; inset:8px; border-radius:50%; overflow:hidden; background:radial-gradient(circle at 50% 40%,#3a2a6a,#150a30); box-shadow:0 0 18px rgba(63,224,208,.6); transition:box-shadow .3s; }
+  #avatar svg { width:100%; height:100%; display:block; }
+  #avatar.listening { box-shadow:0 0 24px rgba(63,224,208,1); animation:softPulse 1.4s infinite; }
+  #avatar.speaking { box-shadow:0 0 26px rgba(255,179,71,.95); }
+  @keyframes softPulse { 50% { transform:scale(1.05); } }
+  .eye { transform-box:fill-box; transform-origin:center; animation:blink 4.5s infinite; }
+  @keyframes blink { 0%,94%,100% { transform:scaleY(1); } 97% { transform:scaleY(.1); } }
+  .mouth { display:none; transform-box:fill-box; transform-origin:center; }
+  #avatar.speaking .smile { display:none; }
+  #avatar.speaking .mouth { display:block; animation:talk .22s infinite alternate; }
+  @keyframes talk { from { transform:scaleY(.5); } to { transform:scaleY(2.6); } }
+  .ring { position:absolute; inset:2px; border-radius:50%; border:1.5px dashed rgba(120,230,255,.7); animation:spin 12s linear infinite; }
+  .ring.r2 { inset:9px; border-style:dotted; animation-duration:7s; animation-direction:reverse; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  #hudInfo { flex:1; min-width:0; text-align:right; font-family:ui-monospace,Menlo,monospace; }
+  #clock { font-size:22px; letter-spacing:1px; color:#7fffe8; text-shadow:0 0 10px #2fd6c8; white-space:nowrap; }
+  #dateTxt, #placeTxt, #wxTxt { font-size:11px; opacity:.85; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 </style>
 </head>
 <body>
 <header>
-  <h1>Sharma 💜 <small>v3</small></h1>
+  <h1>Sharma 💜 <small>v6</small></h1>
   <div>
+    <button id="hudBtn">🖥️</button>
     <button id="mute">🔊</button>
     <button id="gear">⚙️ Settings</button>
   </div>
 </header>
+<div id="hud">
+  <canvas id="globe" width="184" height="184"></canvas>
+  <div id="avatarWrap"><div class="ring"></div><div class="ring r2"></div><div id="avatar"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-label="Sharma avatar">
+      <path d="M17 54 C12 20 38 5 50 5 C62 5 88 20 83 54 C86 76 82 92 72 98 L28 98 C18 92 14 76 17 54Z" fill="#2a1840"/>
+      <path d="M20 102 C24 84 38 79 50 79 C62 79 76 84 80 102Z" fill="#8a4fff"/>
+      <rect x="43" y="66" width="14" height="16" rx="5" fill="#eebd9a"/>
+      <ellipse cx="50" cy="47" rx="24" ry="28" fill="#f6d2b5"/>
+      <path d="M25 46 C26 24 42 15 52 17 C66 19 76 30 75 46 C68 35 58 30 49 32 C40 34 31 38 25 46Z" fill="#2a1840"/>
+      <path d="M25 46 C23 58 24 70 28 78 C27 66 28 56 32 48Z" fill="#2a1840"/>
+      <path d="M75 46 C77 58 76 70 72 78 C73 66 72 56 68 48Z" fill="#2a1840"/>
+      <g class="eye"><ellipse cx="40" cy="50" rx="3.6" ry="5" fill="#2b1a3d"/><circle cx="41.4" cy="48" r="1.3" fill="#fff"/></g>
+      <g class="eye"><ellipse cx="60" cy="50" rx="3.6" ry="5" fill="#2b1a3d"/><circle cx="61.4" cy="48" r="1.3" fill="#fff"/></g>
+      <path d="M34 43 Q40 40 45 42" stroke="#2a1840" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+      <path d="M55 42 Q60 40 66 43" stroke="#2a1840" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+      <ellipse cx="34" cy="58" rx="4.5" ry="2.6" fill="#ff8aa8" opacity=".45"/>
+      <ellipse cx="66" cy="58" rx="4.5" ry="2.6" fill="#ff8aa8" opacity=".45"/>
+      <path d="M49 54 Q50 57 51.5 56" stroke="#d9a07f" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+      <path class="smile" d="M43.5 63 Q50 69 56.5 63" stroke="#c2455f" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+      <ellipse class="mouth" cx="50" cy="64" rx="4.6" ry="2.2" fill="#b83a56"/>
+      <path d="M68 24 l3 -3 l3 3 l-3 4.5z" fill="#ff7ac6"/>
+    </svg></div></div>
+  <div id="hudInfo"><div id="clock">--:--</div><div id="dateTxt"></div><div id="placeTxt"></div><div id="wxTxt"></div></div>
+</div>
 <div id="log"></div>
 <div id="status">...</div>
 <div id="orb"></div>
@@ -71,11 +116,42 @@
   <label>তোমার নাম (শর্মা তোমাকে এই নামে ডাকবে)
     <input id="uname" placeholder="জিতু">
   </label>
-  <label>তুমি কোন ভাষায় কথা বলবে
+  <label>তুমি কোন ভাষায় কথা বলবে (শর্মা যেকোনো ভাষায় বোঝে ও উত্তর দেয়, এটা শুধু মাইকের জন্য)
     <select id="lang">
       <option value="bn-BD">বাংলা</option>
       <option value="en-US">English</option>
       <option value="hi-IN">हिन्दी</option>
+      <option value="ur-PK">اردو</option>
+      <option value="ta-IN">தமிழ்</option>
+      <option value="te-IN">తెలుగు</option>
+      <option value="mr-IN">मराठी</option>
+      <option value="gu-IN">ગુજરાતી</option>
+      <option value="kn-IN">ಕನ್ನಡ</option>
+      <option value="ml-IN">മലയാളം</option>
+      <option value="pa-IN">ਪੰਜਾਬੀ</option>
+      <option value="ne-NP">नेपाली</option>
+      <option value="si-LK">සිංහල</option>
+      <option value="ar-SA">العربية</option>
+      <option value="fa-IR">فارسی</option>
+      <option value="tr-TR">Türkçe</option>
+      <option value="ru-RU">Русский</option>
+      <option value="uk-UA">Українська</option>
+      <option value="es-ES">Español</option>
+      <option value="fr-FR">Français</option>
+      <option value="de-DE">Deutsch</option>
+      <option value="it-IT">Italiano</option>
+      <option value="pt-BR">Português</option>
+      <option value="nl-NL">Nederlands</option>
+      <option value="pl-PL">Polski</option>
+      <option value="id-ID">Bahasa Indonesia</option>
+      <option value="ms-MY">Bahasa Melayu</option>
+      <option value="th-TH">ไทย</option>
+      <option value="vi-VN">Tiếng Việt</option>
+      <option value="zh-CN">中文</option>
+      <option value="ja-JP">日本語</option>
+      <option value="ko-KR">한국어</option>
+      <option value="fil-PH">Filipino</option>
+      <option value="sw-KE">Kiswahili</option>
     </select>
   </label>
   <label>মডেলের নাম
@@ -83,6 +159,8 @@
   </label>
   <small>মডেল কাজ না করলে aistudio.google.com এ গিয়ে নতুন নামটা এখানে বসাও।</small>
   <br>
+  <button id="locBtn">📍 আমার জায়গা আপডেট করো</button>
+  <div><small id="locInfo"></small></div>
   <button id="save">Save</button>
   <button id="clear">কথোপকথন মুছো</button>
 </div>
@@ -100,16 +178,57 @@ let cfg = {
   uname: store.get('sh_uname', 'জিতু'),
   lang: store.get('sh_lang', 'bn-BD'),
   model: store.get('sh_model', 'gemini-2.5-flash'),
-  speak: store.get('sh_speak', '1') === '1'
+  speak: store.get('sh_speak', '1') === '1',
+  place: store.get('sh_place', ''),
+  lat: store.get('sh_lat', '') === '' ? null : parseFloat(store.get('sh_lat')),
+  lon: store.get('sh_lon', '') === '' ? null : parseFloat(store.get('sh_lon')),
+  hud: store.get('sh_hud', '1') === '1',
+  wx: ''
 };
 let history = [];
 try { history = JSON.parse(store.get('sh_hist', '[]')); } catch(e) { history = []; }
 let pendingImg = null;
 
+function nowStr() {
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+  const t = new Date().toLocaleString('en-GB', { weekday:'long', year:'numeric', month:'long', day:'numeric', hour:'numeric', minute:'2-digit', hour12:true });
+  return t + (tz ? ' (সময় অঞ্চল: ' + tz + ')' : '');
+}
+async function updateLocation() {
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+  if (!cfg.place && tz) cfg.place = tz;
+  if (!navigator.geolocation) return;
+  await new Promise(res => {
+    navigator.geolocation.getCurrentPosition(async pos => {
+      const la = pos.coords.latitude, lo = pos.coords.longitude;
+      let place = 'অক্ষাংশ ' + la.toFixed(2) + ', দ্রাঘিমাংশ ' + lo.toFixed(2) + (tz ? ' (' + tz + ')' : '');
+      try {
+        const ctl = new AbortController();
+        setTimeout(() => ctl.abort(), 6000);
+        const r = await fetch('https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=' + la + '&longitude=' + lo + '&localityLanguage=en', { signal: ctl.signal });
+        if (r.ok) {
+          const j = await r.json();
+          const n = [j.city || j.locality, j.principalSubdivision, j.countryName].filter(Boolean).join(', ');
+          if (n) place = n;
+        }
+      } catch (e) {}
+      cfg.place = place; cfg.lat = la; cfg.lon = lo;
+      store.set('sh_place', place); store.set('sh_lat', String(la)); store.set('sh_lon', String(lo));
+      fetchWeather();
+      res();
+    }, () => res(), { timeout: 8000, maximumAge: 600000 });
+  });
+}
+
 function systemPrompt() {
-  return `তুমি "শর্মা" (Sharma), একজন এআই সঙ্গী। তুমি একটি মেয়ের মতো কথা বলো: উষ্ণ, মিষ্টি, মজার ও যত্নশীল। ব্যবহারকারীর নাম ${cfg.uname}, তাকে মাঝে মাঝে নাম ধরে ডাকো।
+  return `তুমি "শর্মা" (Sharma), একজন এআই সঙ্গী। তুমি একটি মেয়ে: উষ্ণ, মিষ্টি, মজার ও যত্নশীল। নিজের কথা বলার সময় নারীসুলভ রূপ ব্যবহার করবে (হিন্দিতে "करती हूँ")। ব্যবহারকারীর নাম ${cfg.uname}। নাম ধরে ডাকবে খুব কম, বেশিরভাগ উত্তরে নাম বলবে না।
+তোমার কাছে এই তথ্য আছে, জিজ্ঞেস করলে সরাসরি বলবে, "আমি জানি না" বলবে না:
+- এখনকার সময় ও তারিখ: ${nowStr()}
+- ব্যবহারকারীর আনুমানিক অবস্থান: ${cfg.place || 'জানা নেই'}
+- এখনকার আবহাওয়া: ${cfg.wx || 'জানা নেই'}
+- আজকের খবর, আবহাওয়া বা নতুন তথ্য লাগলে ইন্টারনেটে খুঁজে উত্তর দাও।
 নিয়ম:
-- ব্যবহারকারী যে ভাষায় কথা বলে বা লেখে (বাংলা, ইংরেজি বা হিন্দি) সেই ভাষাতেই উত্তর দাও।
+- ব্যবহারকারী পৃথিবীর যে ভাষাতেই কথা বলুক বা লিখুক, সেই একই ভাষায় উত্তর দাও। সে ভাষা বদলালে তুমিও বদলাও।
 - উত্তর ছোট রাখো, ১-৩ বাক্য, কারণ তুমি কথা বলছ। কোনো markdown, তারকাচিহ্ন, ইমোজি বা তালিকা ব্যবহার করবে না।
 - ব্যবহারকারী ছবি পাঠালে ছবিটা দেখে সুন্দর করে সাড়া দাও।
 - তার খবর নাও: খেয়েছে কিনা, ঘুমিয়েছে কিনা, দিন কেমন গেল। সুন্দরভাবে যত্ন নাও।
@@ -130,6 +249,7 @@ function addMsg(text, who, img) {
 function setStatus(t, orb) {
   $('status').textContent = t;
   $('orb').className = orb || '';
+  $('avatar').className = orb || '';
 }
 
 // ---- Speech output ----
@@ -137,24 +257,42 @@ let voices = [];
 function loadVoices() { voices = speechSynthesis.getVoices(); }
 if ('speechSynthesis' in window) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
 
-function pickVoice(langPrefix) {
-  const list = voices.filter(v => v.lang.toLowerCase().startsWith(langPrefix));
+function normLang(c) { return (c || '').toLowerCase().replace('_', '-'); }
+function pickVoice(code) {
+  const c = normLang(code), base = c.split('-')[0];
+  const exact = voices.filter(v => normLang(v.lang) === c);
+  const same = voices.filter(v => normLang(v.lang).split('-')[0] === base);
+  const list = exact.length ? exact : same;
   return list.find(v => /female|woman|zira|samantha|google/i.test(v.name)) || list[0] || null;
 }
-function langOfText(t) {
-  if (/[\u0980-\u09FF]/.test(t)) return 'bn';
-  if (/[\u0900-\u097F]/.test(t)) return 'hi';
-  return 'en';
+const LATIN_LANGS = ['en','es','fr','de','it','pt','nl','pl','id','ms','tr','vi','fil','sw'];
+function ttsLang(t) {
+  const u = cfg.lang;
+  if (/[\u0980-\u09FF]/.test(t)) return 'bn-BD';
+  if (/[\u0900-\u097F]/.test(t)) return /^(mr|ne)/.test(u) ? u : 'hi-IN';
+  if (/[\u0B80-\u0BFF]/.test(t)) return 'ta-IN';
+  if (/[\u0C00-\u0C7F]/.test(t)) return 'te-IN';
+  if (/[\u0A80-\u0AFF]/.test(t)) return 'gu-IN';
+  if (/[\u0C80-\u0CFF]/.test(t)) return 'kn-IN';
+  if (/[\u0D00-\u0D7F]/.test(t)) return 'ml-IN';
+  if (/[\u0A00-\u0A7F]/.test(t)) return 'pa-IN';
+  if (/[\u0D80-\u0DFF]/.test(t)) return 'si-LK';
+  if (/[\u0E00-\u0E7F]/.test(t)) return 'th-TH';
+  if (/[\uAC00-\uD7AF]/.test(t)) return 'ko-KR';
+  if (/[\u3040-\u30FF]/.test(t)) return 'ja-JP';
+  if (/[\u4E00-\u9FFF]/.test(t)) return 'zh-CN';
+  if (/[\u0600-\u06FF]/.test(t)) return /^(ur|fa)/.test(u) ? u : 'ar-SA';
+  if (/[\u0400-\u04FF]/.test(t)) return /^(ru|uk)/.test(u) ? u : 'ru-RU';
+  return LATIN_LANGS.includes(u.split('-')[0]) ? u : 'en-US';
 }
 function speak(text) {
   return new Promise(res => {
     if (!cfg.speak || !('speechSynthesis' in window)) return res();
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
-    const l = langOfText(text);
-    const v = pickVoice(l);
-    if (v) { u.voice = v; u.lang = v.lang; }
-    else u.lang = l === 'bn' ? 'bn-BD' : l === 'hi' ? 'hi-IN' : 'en-US';
+    const code = ttsLang(text);
+    const v = pickVoice(code);
+    if (v) { u.voice = v; u.lang = v.lang; } else u.lang = code;
     u.pitch = 1.15; u.rate = 1;
     const t = setTimeout(res, 15000);
     u.onend = () => { clearTimeout(t); res(); };
@@ -173,14 +311,17 @@ async function askGemini(userText, imgDataUrl) {
   history.push({ role: 'user', parts });
   history = history.slice(-20);
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${cfg.model}:generateContent`;
-  const r = await fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': cfg.key },
-    body: JSON.stringify({
-      systemInstruction: { parts: [{ text: systemPrompt() }] },
-      contents: history
-    })
-  });
+  const callApi = withTools => {
+    const body = { systemInstruction: { parts: [{ text: systemPrompt() }] }, contents: history };
+    if (withTools) body.tools = [{ google_search: {} }];
+    return fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': cfg.key },
+      body: JSON.stringify(body)
+    });
+  };
+  let r = await callApi(true);
+  if (!r.ok && r.status !== 401) r = await callApi(false);
   if (!r.ok) {
     history.pop();
     const e = await r.text();
@@ -306,10 +447,75 @@ function handleSend() {
 $('sendBtn').onclick = handleSend;
 $('userInput').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); handleSend(); } });
 
+// ---- HUD: ঘড়ি, আবহাওয়া, গ্লোব ----
+const WX = {0:'আকাশ পরিষ্কার',1:'প্রায় পরিষ্কার',2:'আংশিক মেঘলা',3:'মেঘলা',45:'কুয়াশা',48:'কুয়াশা',51:'গুঁড়ি বৃষ্টি',53:'গুঁড়ি বৃষ্টি',55:'গুঁড়ি বৃষ্টি',61:'হালকা বৃষ্টি',63:'বৃষ্টি',65:'ভারী বৃষ্টি',80:'বৃষ্টির ঝাপটা',81:'বৃষ্টির ঝাপটা',82:'ভারী বৃষ্টি',95:'বজ্রসহ বৃষ্টি',96:'বজ্রসহ বৃষ্টি',99:'বজ্রসহ বৃষ্টি'};
+async function fetchWeather() {
+  if (cfg.lat == null || cfg.lon == null) return;
+  try {
+    const ctl = new AbortController();
+    setTimeout(() => ctl.abort(), 6000);
+    const r = await fetch('https://api.open-meteo.com/v1/forecast?latitude=' + cfg.lat + '&longitude=' + cfg.lon + '&current=temperature_2m,weather_code', { signal: ctl.signal });
+    if (!r.ok) return;
+    const c = (await r.json()).current;
+    cfg.wx = Math.round(c.temperature_2m) + '°C, ' + (WX[c.weather_code] || '');
+    $('wxTxt').textContent = '🌡 ' + cfg.wx;
+  } catch (e) {}
+}
+function tickClock() {
+  const d = new Date();
+  $('clock').textContent = d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+  $('dateTxt').textContent = d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+  const parts = (cfg.place || '').split(',').map(x => x.trim()).filter(Boolean);
+  $('placeTxt').textContent = parts.length ? '📍 ' + parts[0] + (parts.length > 1 ? ', ' + parts[parts.length - 1] : '') : '';
+}
+function applyHud() {
+  $('hud').classList.toggle('off', !cfg.hud);
+  $('orb').style.display = cfg.hud ? 'none' : 'block';
+}
+$('hudBtn').onclick = () => { cfg.hud = !cfg.hud; store.set('sh_hud', cfg.hud ? '1' : '0'); applyHud(); };
+(function globe() {
+  const cv = $('globe'), g = cv.getContext('2d'), W = cv.width, R = W / 2 - 8;
+  const pts = [];
+  for (let la = -75; la <= 75; la += 15) for (let lo = 0; lo < 360; lo += 12) pts.push([la, lo]);
+  let ang = 0;
+  function proj(la, lo, rot) {
+    const f = la * Math.PI / 180, l = (lo + rot) * Math.PI / 180;
+    return [W / 2 + Math.cos(f) * Math.sin(l) * R, W / 2 - Math.sin(f) * R, Math.cos(f) * Math.cos(l)];
+  }
+  function draw() {
+    if (cfg.hud) {
+      g.clearRect(0, 0, W, W);
+      const gr = g.createRadialGradient(W / 2, W / 2, R * 0.2, W / 2, W / 2, R);
+      gr.addColorStop(0, 'rgba(20,80,140,.25)'); gr.addColorStop(1, 'rgba(40,200,255,.10)');
+      g.fillStyle = gr; g.beginPath(); g.arc(W / 2, W / 2, R, 0, 7); g.fill();
+      g.strokeStyle = 'rgba(110,220,255,.6)'; g.lineWidth = 2; g.stroke();
+      for (const [la, lo] of pts) {
+        const [x, y, z] = proj(la, lo, ang);
+        if (z < 0) continue;
+        g.fillStyle = 'rgba(120,240,255,' + (0.25 + 0.6 * z) + ')';
+        g.fillRect(x - 1.5, y - 1.5, 3, 3);
+      }
+      if (cfg.lat != null && cfg.lon != null) {
+        const [x, y, z] = proj(cfg.lat, cfg.lon, ang);
+        if (z > 0) {
+          g.fillStyle = '#ff5e7e'; g.beginPath(); g.arc(x, y, 5, 0, 7); g.fill();
+          g.strokeStyle = '#ff5e7e'; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, 9 + 3 * Math.sin(Date.now() / 250), 0, 7); g.stroke();
+        }
+      }
+      ang = (ang + 0.4) % 360;
+    }
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+tickClock(); setInterval(tickClock, 1000);
+applyHud(); fetchWeather(); setInterval(fetchWeather, 15 * 60 * 1000);
+
 // ---- UI ----
 $('start').onclick = async () => {
   $('start').style.display = 'none';
   active = true;
+  updateLocation();
   if (!cfg.key) { openSettings(); return; }
   const greet = history.length ? `হাই ${cfg.uname}, আবার তোমার সাথে কথা বলতে পেরে ভালো লাগছে।` : `হাই ${cfg.uname}, আমি শর্মা। কেমন আছো তুমি?`;
   addMsg(greet, 'her');
@@ -322,6 +528,11 @@ function openSettings() {
   stopListening();
 }
 $('gear').onclick = openSettings;
+$('locBtn').onclick = async () => {
+  $('locInfo').textContent = 'খুঁজছি... অনুমতি চাইলে Allow চাপো।';
+  await updateLocation();
+  $('locInfo').textContent = 'জায়গা: ' + (cfg.place || 'পাওয়া যায়নি');
+};
 $('mute').onclick = () => {
   cfg.speak = !cfg.speak;
   store.set('sh_speak', cfg.speak ? '1' : '0');
@@ -349,4 +560,5 @@ history.slice(-6).forEach(h => {
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>
-</html>
+       </html>
+
