@@ -42,17 +42,19 @@
   #globe { width:92px; height:92px; flex-shrink:0; background:#000000; border-radius:50%; }
   #avatarWrap { position:relative; width:96px; height:96px; flex-shrink:0; }
   #avatar { position:relative; width:100%; height:100%; border-radius:50%; overflow:hidden; background:#000000; border:1.5px solid rgba(255,255,255,.22); transition:box-shadow .25s, transform .25s; }
-  #avatar img.avatar-photo { width:100%; height:100%; object-fit:cover; object-position:center 22%; display:block; transition:transform .2s; }
+  #avatar .face { position:absolute; inset:0; overflow:hidden; border-radius:50%; transition:transform .2s; }
+  #avatar img.avatar-photo { position:absolute; width:243.8%; max-width:none; height:auto; left:-69%; top:-56%; display:block; }
+  #avOv { position:absolute; inset:0; }
+  .lid { position:absolute; border-radius:50%; background:linear-gradient(180deg,#a9694d,#d4936f); border-bottom:2px solid #2a1810; transform-origin:50% 0; transform:scaleY(0); animation:lidblink 4.8s infinite; }
+  .lid.ll { left:30%; top:35.5%; width:17.5%; height:11.5%; rotate:10deg; }
+  .lid.lr { left:59%; top:41%; width:19.5%; height:10%; rotate:-3deg; }
+  @keyframes lidblink { 0%,93%,100% { transform:scaleY(0); } 96% { transform:scaleY(1); } }
+  .mth { position:absolute; left:43.6%; top:63.4%; width:11.5%; height:3.6%; border-radius:50%; background:radial-gradient(ellipse at 50% 35%,#6b1d2b 0%,#3a0d16 100%); transform-origin:50% 40%; transform:scaleY(0); opacity:0; }
+  #avatar.speaking .mth { opacity:1; animation:mthTalk .2s infinite alternate; }
+  @keyframes mthTalk { from { transform:scaleY(.2); } to { transform:scaleY(1.25); } }
   #avatar.listening { box-shadow:0 0 18px rgba(255,122,198,.55); animation:softPulse 1.4s infinite; }
   #avatar.speaking { box-shadow:0 0 24px rgba(255,190,110,.85); animation:speakBounce .32s infinite alternate; }
-  #avatar.speaking img.avatar-photo { transform:scale(1.04) translateY(-1px); }
-  #lipWave { position:absolute; left:50%; top:66%; transform:translate(-50%,-50%); width:26px; height:12px; border-radius:999px; background:radial-gradient(circle, rgba(255,150,185,.78) 0%, rgba(255,110,165,.32) 65%, transparent 100%); opacity:0; pointer-events:none; filter:blur(1.2px); transition:opacity .15s; }
-  #avatar.speaking #lipWave { opacity:1; animation:lipMove .18s infinite alternate; }
-  @keyframes lipMove {
-    0% { width:16px; height:5px; transform:translate(-50%,-50%) scaleX(.85); }
-    50% { width:26px; height:11px; transform:translate(-50%,-48%) scaleX(1.12); }
-    100% { width:20px; height:7px; transform:translate(-50%,-51%) scaleX(.95); }
-  }
+  #avatar.speaking .face { transform:scale(1.04) translateY(-1px); }
   @keyframes speakBounce {
     0% { transform:scale(1); }
     100% { transform:scale(1.045); }
@@ -66,11 +68,28 @@
   #hudInfo { flex:1; min-width:0; text-align:right; font-family:ui-monospace,Menlo,monospace; }
   #clock { font-size:22px; letter-spacing:1px; color:#ffffff; white-space:nowrap; }
   #dateTxt, #placeTxt, #wxTxt { font-size:11px; opacity:.85; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:#dcdce6; }
+  #avatar svg { width:100%; height:100%; }
+  .eye { transform-box:fill-box; transform-origin:center; animation:blink 4.5s infinite; }
+  @keyframes blink { 0%,94%,100% { transform:scaleY(1); } 97% { transform:scaleY(.1); } }
+  .mouth { display:none; transform-box:fill-box; transform-origin:center; }
+  #avatar.speaking .smile { display:none; }
+  #avatar.speaking .mouth { display:block; animation:talk .22s infinite alternate; }
+  @keyframes talk { from { transform:scaleY(.5); } to { transform:scaleY(2.6); } }
 </style>
+<script>
+var AV = ['sharma-avatar.jpg','1000113609.jpg','sharma-avatar.png','sharma-avatar.jpeg'], avI = 0;
+function avFail(im) {
+  avI++;
+  if (avI < AV.length) { im.src = AV[avI]; return; }
+  im.style.display = 'none';
+  document.getElementById('avOv').style.display = 'none';
+  document.getElementById('avSvg').style.display = 'block';
+}
+</script>
 </head>
 <body>
 <header>
-  <h1>Sharma 💜 <small>v6</small></h1>
+  <h1>Sharma 💜 <small>v8</small></h1>
   <div>
     <button id="hudBtn">🖥️</button>
     <button id="mute">🔊</button>
@@ -81,8 +100,30 @@
   <canvas id="globe" width="184" height="184"></canvas>
   <div id="avatarWrap">
     <div id="avatar">
-      <img class="avatar-photo" src="sharma-avatar.jpg" alt="Sharma avatar">
-      <div id="lipWave" aria-hidden="true"></div>
+      <div class="face">
+        <img class="avatar-photo" src="sharma-avatar.jpg" alt="" onerror="avFail(this)">
+        <div id="avOv"><div class="lid ll"></div><div class="lid lr"></div><div class="mth"></div></div>
+      </div>
+      <svg id="avSvg" style="display:none" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-label="Sharma avatar">
+        <rect width="100" height="100" fill="#1d1038"/>
+        <path d="M17 54 C12 20 38 5 50 5 C62 5 88 20 83 54 C86 76 82 92 72 98 L28 98 C18 92 14 76 17 54Z" fill="#2a1840"/>
+        <path d="M20 102 C24 84 38 79 50 79 C62 79 76 84 80 102Z" fill="#8a4fff"/>
+        <rect x="43" y="66" width="14" height="16" rx="5" fill="#eebd9a"/>
+        <ellipse cx="50" cy="47" rx="24" ry="28" fill="#f6d2b5"/>
+        <path d="M25 46 C26 24 42 15 52 17 C66 19 76 30 75 46 C68 35 58 30 49 32 C40 34 31 38 25 46Z" fill="#2a1840"/>
+        <path d="M25 46 C23 58 24 70 28 78 C27 66 28 56 32 48Z" fill="#2a1840"/>
+        <path d="M75 46 C77 58 76 70 72 78 C73 66 72 56 68 48Z" fill="#2a1840"/>
+        <g class="eye"><ellipse cx="40" cy="50" rx="3.6" ry="5" fill="#2b1a3d"/><circle cx="41.4" cy="48" r="1.3" fill="#fff"/></g>
+        <g class="eye"><ellipse cx="60" cy="50" rx="3.6" ry="5" fill="#2b1a3d"/><circle cx="61.4" cy="48" r="1.3" fill="#fff"/></g>
+        <path d="M34 43 Q40 40 45 42" stroke="#2a1840" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+        <path d="M55 42 Q60 40 66 43" stroke="#2a1840" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+        <ellipse cx="34" cy="58" rx="4.5" ry="2.6" fill="#ff8aa8" opacity=".45"/>
+        <ellipse cx="66" cy="58" rx="4.5" ry="2.6" fill="#ff8aa8" opacity=".45"/>
+        <path d="M49 54 Q50 57 51.5 56" stroke="#d9a07f" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+        <path class="smile" d="M43.5 63 Q50 69 56.5 63" stroke="#c2455f" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+        <ellipse class="mouth" cx="50" cy="64" rx="4.6" ry="2.2" fill="#b83a56"/>
+        <path d="M68 24 l3 -3 l3 3 l-3 4.5z" fill="#ff7ac6"/>
+      </svg>
     </div>
     <div class="ring"></div>
     <div class="ring r2"></div>
@@ -114,7 +155,7 @@
   <label>তোমার নাম (শর্মা তোমাকে এই নামে ডাকবে)
     <input id="uname" placeholder="জিতু">
   </label>
-  <label>ভাষা / দেশ অনুযায়ী কথা বলার ভাষা নির্বাচন করো
+  <label>ভাষা / দেশ অনুযায়ী কথা বলার ভাষা নির্বাচন করো
     <select id="lang">
       <option value="bn-BD">বাংলা (Bangladesh / West Bengal)</option>
       <option value="en-US">English (Global / US)</option>
@@ -302,7 +343,7 @@ function speak(text) {
   });
 }
 
-// ---- Gemini (দ্রুত রেসপন্স ও কম হিস্ট্রি) ----
+// ---- Gemini ----
 async function askGemini(userText, imgDataUrl) {
   if (!cfg.key) throw new Error('NOKEY');
   const parts = [];
@@ -318,7 +359,7 @@ async function askGemini(userText, imgDataUrl) {
     const body = {
       systemInstruction: { parts: [{ text: systemPrompt() }] },
       contents: history,
-      generationConfig: { temperature: 0.7, maxOutputTokens: 180 }
+      generationConfig: { temperature: 0.7, maxOutputTokens: 800, thinkingConfig: { thinkingBudget: 0 } }
     };
     if (withTools) body.tools = [{ google_search: {} }];
     try {
@@ -335,11 +376,11 @@ async function askGemini(userText, imgDataUrl) {
 
   let r;
   try {
-    r = await callApi(true, 6500);
+    r = await callApi(true, 15000);
   } catch (e) {
-    r = await callApi(false, 9000);
+    r = await callApi(false, 25000);
   }
-  if (!r.ok && r.status !== 401) r = await callApi(false, 9000);
+  if (!r.ok && r.status !== 401) r = await callApi(false, 25000);
   if (!r.ok) {
     history.pop();
     const e = await r.text();
@@ -385,7 +426,7 @@ async function sendUser(text, img) {
     addMsg(reply, 'her');
     await speak(reply);
   } catch (err) {
-    const m = err.message === 'NOKEY' ? 'আগে Settings এ গিয়ে API Key বসাও।' : 'সমস্যা হয়েছে: ' + err.message;
+    const m = err.message === 'NOKEY' ? 'আগে Settings এ গিয়ে API Key বসাও।' : (err.name === 'AbortError' || /abort/i.test(err.message)) ? 'ইন্টারনেট একটু ধীর, আবার বলো তো।' : 'সমস্যা হয়েছে: ' + err.message;
     addMsg(m, 'her');
     setStatus(m);
   }
@@ -576,4 +617,4 @@ history.slice(-6).forEach(h => {
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>
-</html>
+         </html>
