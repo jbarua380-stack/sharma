@@ -3,60 +3,69 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<meta name="theme-color" content="#1a0b2e">
+<meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.json">
 <title>Sharma</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  body { margin:0; font-family: system-ui, sans-serif; background: linear-gradient(160deg,#1a0b2e,#3a1c5a); color:#fff; height:100vh; height:100dvh; display:flex; flex-direction:column; }
-  header { padding:12px 16px; display:flex; justify-content:space-between; align-items:center; }
+  body { margin:0; font-family: system-ui, sans-serif; background: #000000; color:#fff; height:100vh; height:100dvh; display:flex; flex-direction:column; }
+  header { padding:12px 16px; display:flex; justify-content:space-between; align-items:center; background:#050507; border-bottom:1px solid rgba(255,255,255,.08); }
   header h1 { margin:0; font-size:22px; }
-  header button { background:rgba(255,255,255,.15); border:0; color:#fff; padding:8px 12px; border-radius:10px; font-size:15px; margin-left:6px; }
-  #log { flex:1; overflow-y:auto; padding:8px 16px; }
+  header button { background:rgba(255,255,255,.1); border:0; color:#fff; padding:8px 12px; border-radius:10px; font-size:15px; margin-left:6px; }
+  #log { flex:1; overflow-y:auto; padding:8px 16px; background:#000000; }
   .msg { max-width:85%; padding:10px 14px; margin:8px 0; border-radius:16px; line-height:1.4; font-size:16px; word-wrap:break-word; }
   .msg img { max-width:100%; border-radius:10px; display:block; margin-bottom:6px; }
-  .me { background:#6a3fb5; margin-left:auto; border-bottom-right-radius:4px; }
-  .her { background:rgba(255,255,255,.14); border-bottom-left-radius:4px; }
-  #status { text-align:center; padding:4px; font-size:14px; opacity:.85; min-height:24px; }
-  #orb { width:64px; height:64px; border-radius:50%; margin:2px auto 8px; background:radial-gradient(circle,#ff7ac6,#8a4fff); box-shadow:0 0 24px #b36bff; transition:transform .3s; flex-shrink:0; }
+  .me { background:#3b2366; margin-left:auto; border-bottom-right-radius:4px; }
+  .her { background:#141418; border:1px solid rgba(255,255,255,.08); border-bottom-left-radius:4px; }
+  #status { text-align:center; padding:4px; font-size:14px; opacity:.85; min-height:24px; background:#000000; }
+  #orb { width:64px; height:64px; border-radius:50%; margin:2px auto 8px; background:radial-gradient(circle,#ff7ac6,#5a2ea6); box-shadow:0 0 18px rgba(179,107,255,.45); transition:transform .3s; flex-shrink:0; }
   #orb.listening { animation:pulse 1.2s infinite; }
   #orb.speaking { animation:pulse .6s infinite; background:radial-gradient(circle,#ffd27a,#ff6a9a); }
   @keyframes pulse { 50% { transform:scale(1.18); } }
-  #preview { display:none; padding:6px 16px 0; position:relative; }
+  #preview { display:none; padding:6px 16px 0; position:relative; background:#000000; }
   #preview img { height:70px; border-radius:10px; }
-  #rmImg { position:absolute; top:2px; left:84px; background:#000a; color:#fff; border:0; border-radius:50%; width:24px; height:24px; }
-  #composer { display:flex; gap:8px; padding:8px 12px 12px; align-items:center; }
-  #composer input[type=text] { flex:1; padding:12px 14px; border-radius:22px; border:0; font-size:16px; background:#fff; color:#111; min-width:0; }
+  #rmImg { position:absolute; top:2px; left:84px; background:#000c; color:#fff; border:0; border-radius:50%; width:24px; height:24px; }
+  #composer { display:flex; gap:8px; padding:8px 12px 12px; align-items:center; background:#050507; }
+  #composer input[type=text] { flex:1; padding:12px 14px; border-radius:22px; border:1px solid rgba(255,255,255,.12); font-size:16px; background:#121216; color:#fff; min-width:0; }
+  #composer input[type=text]::placeholder { color:#999; }
   #composer button { border:0; border-radius:22px; padding:12px 16px; font-size:16px; color:#fff; background:linear-gradient(90deg,#ff7ac6,#8a4fff); flex-shrink:0; }
-  #composer #photoBtn { background:rgba(255,255,255,.18); padding:12px 14px; }
-  #start { position:fixed; inset:0; background:rgba(20,8,36,.96); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; z-index:10; text-align:center; padding:24px; }
+  #composer #photoBtn { background:#18181f; border:1px solid rgba(255,255,255,.12); padding:12px 14px; }
+  #start { position:fixed; inset:0; background:#000000; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; z-index:10; text-align:center; padding:24px; }
   #start button { font-size:20px; padding:16px 36px; border:0; border-radius:30px; background:linear-gradient(90deg,#ff7ac6,#8a4fff); color:#fff; }
-  #settings { position:fixed; inset:0; background:rgba(20,8,36,.98); padding:20px; display:none; z-index:20; overflow-y:auto; }
+  #settings { position:fixed; inset:0; background:#050507; padding:20px; display:none; z-index:20; overflow-y:auto; }
   #settings label { display:block; margin-top:14px; font-size:14px; opacity:.9; }
-  #settings input, #settings select { width:100%; padding:12px; border-radius:10px; border:0; margin-top:6px; font-size:16px; }
+  #settings input, #settings select { width:100%; padding:12px; border-radius:10px; border:1px solid rgba(255,255,255,.15); background:#121216; color:#fff; margin-top:6px; font-size:16px; }
   #settings button { margin-top:20px; padding:12px 20px; border:0; border-radius:10px; font-size:16px; }
   small { opacity:.7; }
-  #hud { display:flex; align-items:center; justify-content:space-between; gap:6px; margin:0 12px 6px; padding:8px 10px; border:1px solid rgba(120,200,255,.35); border-radius:16px; background:linear-gradient(180deg,rgba(10,30,60,.55),rgba(10,10,30,.55)); box-shadow:0 0 18px rgba(80,170,255,.18) inset; }
+  #hud { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:6px 12px 6px; padding:8px 10px; border:1px solid rgba(255,255,255,.12); border-radius:16px; background:#050507; box-shadow:none; }
   #hud.off { display:none; }
-  #globe { width:92px; height:92px; flex-shrink:0; }
-  #avatarWrap { position:relative; width:92px; height:92px; flex-shrink:0; }
-  #avatar { position:absolute; inset:8px; border-radius:50%; overflow:hidden; background:radial-gradient(circle at 50% 40%,#3a2a6a,#150a30); box-shadow:0 0 18px rgba(63,224,208,.6); transition:box-shadow .3s; }
-  #avatar svg { width:100%; height:100%; display:block; }
-  #avatar.listening { box-shadow:0 0 24px rgba(63,224,208,1); animation:softPulse 1.4s infinite; }
-  #avatar.speaking { box-shadow:0 0 26px rgba(255,179,71,.95); }
-  @keyframes softPulse { 50% { transform:scale(1.05); } }
-  .eye { transform-box:fill-box; transform-origin:center; animation:blink 4.5s infinite; }
-  @keyframes blink { 0%,94%,100% { transform:scaleY(1); } 97% { transform:scaleY(.1); } }
-  .mouth { display:none; transform-box:fill-box; transform-origin:center; }
-  #avatar.speaking .smile { display:none; }
-  #avatar.speaking .mouth { display:block; animation:talk .22s infinite alternate; }
-  @keyframes talk { from { transform:scaleY(.5); } to { transform:scaleY(2.6); } }
-  .ring { position:absolute; inset:2px; border-radius:50%; border:1.5px dashed rgba(120,230,255,.7); animation:spin 12s linear infinite; }
-  .ring.r2 { inset:9px; border-style:dotted; animation-duration:7s; animation-direction:reverse; }
+  #globe { width:92px; height:92px; flex-shrink:0; background:#000000; border-radius:50%; }
+  #avatarWrap { position:relative; width:96px; height:96px; flex-shrink:0; }
+  #avatar { position:relative; width:100%; height:100%; border-radius:50%; overflow:hidden; background:#000000; border:1.5px solid rgba(255,255,255,.22); transition:box-shadow .25s, transform .25s; }
+  #avatar img.avatar-photo { width:100%; height:100%; object-fit:cover; object-position:center 22%; display:block; transition:transform .2s; }
+  #avatar.listening { box-shadow:0 0 18px rgba(255,122,198,.55); animation:softPulse 1.4s infinite; }
+  #avatar.speaking { box-shadow:0 0 24px rgba(255,190,110,.85); animation:speakBounce .32s infinite alternate; }
+  #avatar.speaking img.avatar-photo { transform:scale(1.04) translateY(-1px); }
+  #lipWave { position:absolute; left:50%; top:66%; transform:translate(-50%,-50%); width:26px; height:12px; border-radius:999px; background:radial-gradient(circle, rgba(255,150,185,.78) 0%, rgba(255,110,165,.32) 65%, transparent 100%); opacity:0; pointer-events:none; filter:blur(1.2px); transition:opacity .15s; }
+  #avatar.speaking #lipWave { opacity:1; animation:lipMove .18s infinite alternate; }
+  @keyframes lipMove {
+    0% { width:16px; height:5px; transform:translate(-50%,-50%) scaleX(.85); }
+    50% { width:26px; height:11px; transform:translate(-50%,-48%) scaleX(1.12); }
+    100% { width:20px; height:7px; transform:translate(-50%,-51%) scaleX(.95); }
+  }
+  @keyframes speakBounce {
+    0% { transform:scale(1); }
+    100% { transform:scale(1.045); }
+  }
+  @keyframes softPulse { 50% { transform:scale(1.04); } }
+  .ring { position:absolute; inset:1px; border-radius:50%; border:1px dashed rgba(255,255,255,.22); animation:spin 14s linear infinite; pointer-events:none; }
+  .ring.r2 { inset:6px; border-style:dotted; border-color:rgba(255,122,198,.3); animation-duration:9s; animation-direction:reverse; }
+  #avatar.speaking ~ .ring { border-color:rgba(255,210,122,.65); animation-duration:4s; }
+  #avatar.speaking ~ .ring.r2 { border-color:rgba(255,122,198,.75); animation-duration:2.5s; }
   @keyframes spin { to { transform:rotate(360deg); } }
   #hudInfo { flex:1; min-width:0; text-align:right; font-family:ui-monospace,Menlo,monospace; }
-  #clock { font-size:22px; letter-spacing:1px; color:#7fffe8; text-shadow:0 0 10px #2fd6c8; white-space:nowrap; }
-  #dateTxt, #placeTxt, #wxTxt { font-size:11px; opacity:.85; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #clock { font-size:22px; letter-spacing:1px; color:#ffffff; white-space:nowrap; }
+  #dateTxt, #placeTxt, #wxTxt { font-size:11px; opacity:.85; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:#dcdce6; }
 </style>
 </head>
 <body>
@@ -70,25 +79,14 @@
 </header>
 <div id="hud">
   <canvas id="globe" width="184" height="184"></canvas>
-  <div id="avatarWrap"><div class="ring"></div><div class="ring r2"></div><div id="avatar"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-label="Sharma avatar">
-      <path d="M17 54 C12 20 38 5 50 5 C62 5 88 20 83 54 C86 76 82 92 72 98 L28 98 C18 92 14 76 17 54Z" fill="#2a1840"/>
-      <path d="M20 102 C24 84 38 79 50 79 C62 79 76 84 80 102Z" fill="#8a4fff"/>
-      <rect x="43" y="66" width="14" height="16" rx="5" fill="#eebd9a"/>
-      <ellipse cx="50" cy="47" rx="24" ry="28" fill="#f6d2b5"/>
-      <path d="M25 46 C26 24 42 15 52 17 C66 19 76 30 75 46 C68 35 58 30 49 32 C40 34 31 38 25 46Z" fill="#2a1840"/>
-      <path d="M25 46 C23 58 24 70 28 78 C27 66 28 56 32 48Z" fill="#2a1840"/>
-      <path d="M75 46 C77 58 76 70 72 78 C73 66 72 56 68 48Z" fill="#2a1840"/>
-      <g class="eye"><ellipse cx="40" cy="50" rx="3.6" ry="5" fill="#2b1a3d"/><circle cx="41.4" cy="48" r="1.3" fill="#fff"/></g>
-      <g class="eye"><ellipse cx="60" cy="50" rx="3.6" ry="5" fill="#2b1a3d"/><circle cx="61.4" cy="48" r="1.3" fill="#fff"/></g>
-      <path d="M34 43 Q40 40 45 42" stroke="#2a1840" stroke-width="1.4" fill="none" stroke-linecap="round"/>
-      <path d="M55 42 Q60 40 66 43" stroke="#2a1840" stroke-width="1.4" fill="none" stroke-linecap="round"/>
-      <ellipse cx="34" cy="58" rx="4.5" ry="2.6" fill="#ff8aa8" opacity=".45"/>
-      <ellipse cx="66" cy="58" rx="4.5" ry="2.6" fill="#ff8aa8" opacity=".45"/>
-      <path d="M49 54 Q50 57 51.5 56" stroke="#d9a07f" stroke-width="1.1" fill="none" stroke-linecap="round"/>
-      <path class="smile" d="M43.5 63 Q50 69 56.5 63" stroke="#c2455f" stroke-width="1.8" fill="none" stroke-linecap="round"/>
-      <ellipse class="mouth" cx="50" cy="64" rx="4.6" ry="2.2" fill="#b83a56"/>
-      <path d="M68 24 l3 -3 l3 3 l-3 4.5z" fill="#ff7ac6"/>
-    </svg></div></div>
+  <div id="avatarWrap">
+    <div id="avatar">
+      <img class="avatar-photo" src="sharma-avatar.jpg" alt="Sharma avatar">
+      <div id="lipWave" aria-hidden="true"></div>
+    </div>
+    <div class="ring"></div>
+    <div class="ring r2"></div>
+  </div>
   <div id="hudInfo"><div id="clock">--:--</div><div id="dateTxt"></div><div id="placeTxt"></div><div id="wxTxt"></div></div>
 </div>
 <div id="log"></div>
@@ -116,12 +114,14 @@
   <label>তোমার নাম (শর্মা তোমাকে এই নামে ডাকবে)
     <input id="uname" placeholder="জিতু">
   </label>
-  <label>তুমি কোন ভাষায় কথা বলবে (শর্মা যেকোনো ভাষায় বোঝে ও উত্তর দেয়, এটা শুধু মাইকের জন্য)
+  <label>ভাষা / দেশ অনুযায়ী কথা বলার ভাষা নির্বাচন করো
     <select id="lang">
-      <option value="bn-BD">বাংলা</option>
-      <option value="en-US">English</option>
-      <option value="hi-IN">हिन्दी</option>
-      <option value="ur-PK">اردو</option>
+      <option value="bn-BD">বাংলা (Bangladesh / West Bengal)</option>
+      <option value="en-US">English (Global / US)</option>
+      <option value="fr-FR">Français (France)</option>
+      <option value="th-TH">ไทย (Thailand)</option>
+      <option value="hi-IN">हिन्दी (India)</option>
+      <option value="ur-PK">اردو (Pakistan)</option>
       <option value="ta-IN">தமிழ்</option>
       <option value="te-IN">తెలుగు</option>
       <option value="mr-IN">मराठी</option>
@@ -137,7 +137,6 @@
       <option value="ru-RU">Русский</option>
       <option value="uk-UA">Українська</option>
       <option value="es-ES">Español</option>
-      <option value="fr-FR">Français</option>
       <option value="de-DE">Deutsch</option>
       <option value="it-IT">Italiano</option>
       <option value="pt-BR">Português</option>
@@ -145,7 +144,6 @@
       <option value="pl-PL">Polski</option>
       <option value="id-ID">Bahasa Indonesia</option>
       <option value="ms-MY">Bahasa Melayu</option>
-      <option value="th-TH">ไทย</option>
       <option value="vi-VN">Tiếng Việt</option>
       <option value="zh-CN">中文</option>
       <option value="ja-JP">日本語</option>
@@ -194,6 +192,7 @@ function nowStr() {
   const t = new Date().toLocaleString('en-GB', { weekday:'long', year:'numeric', month:'long', day:'numeric', hour:'numeric', minute:'2-digit', hour12:true });
   return t + (tz ? ' (সময় অঞ্চল: ' + tz + ')' : '');
 }
+
 async function updateLocation() {
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
   if (!cfg.place && tz) cfg.place = tz;
@@ -201,14 +200,15 @@ async function updateLocation() {
   await new Promise(res => {
     navigator.geolocation.getCurrentPosition(async pos => {
       const la = pos.coords.latitude, lo = pos.coords.longitude;
-      let place = 'অক্ষাংশ ' + la.toFixed(2) + ', দ্রাঘিমাংশ ' + lo.toFixed(2) + (tz ? ' (' + tz + ')' : '');
+      let place = 'অক্ষাংশ ' + la.toFixed(3) + ', দ্রাঘিমাংশ ' + lo.toFixed(3) + (tz ? ' (' + tz + ')' : '');
       try {
         const ctl = new AbortController();
-        setTimeout(() => ctl.abort(), 6000);
+        setTimeout(() => ctl.abort(), 4500);
         const r = await fetch('https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=' + la + '&longitude=' + lo + '&localityLanguage=en', { signal: ctl.signal });
         if (r.ok) {
           const j = await r.json();
-          const n = [j.city || j.locality, j.principalSubdivision, j.countryName].filter(Boolean).join(', ');
+          const area = j.locality || (j.localityInfo && j.localityInfo.administrative && j.localityInfo.administrative.find(x => x.order >= 6)?.name) || '';
+          const n = [area, j.city, j.principalSubdivision, j.countryName].filter((v, i, a) => v && a.indexOf(v) === i).join(', ');
           if (n) place = n;
         }
       } catch (e) {}
@@ -216,20 +216,20 @@ async function updateLocation() {
       store.set('sh_place', place); store.set('sh_lat', String(la)); store.set('sh_lon', String(lo));
       fetchWeather();
       res();
-    }, () => res(), { timeout: 8000, maximumAge: 600000 });
+    }, () => res(), { enableHighAccuracy: true, timeout: 6000, maximumAge: 120000 });
   });
 }
 
 function systemPrompt() {
-  return `তুমি "শর্মা" (Sharma), একজন এআই সঙ্গী। তুমি একটি মেয়ে: উষ্ণ, মিষ্টি, মজার ও যত্নশীল। নিজের কথা বলার সময় নারীসুলভ রূপ ব্যবহার করবে (হিন্দিতে "करती हूँ")। ব্যবহারকারীর নাম ${cfg.uname}। নাম ধরে ডাকবে খুব কম, বেশিরভাগ উত্তরে নাম বলবে না।
+  return `তুমি "শর্মা" (Sharma), একজন এআই সঙ্গী। তুমি একটি মেয়ে: উষ্ণ, মিষ্টি, মজার ও যত্নশীল। নিজের কথা বলার সময় নারীসুলভ রূপ ব্যবহার করবে (হিন্দিতে "करती हूँ", ফরাসিতে স্ত্রীলিঙ্গ/স্বাভাবিক রূপ)। ব্যবহারকারীর নাম ${cfg.uname}। নাম ধরে ডাকবে খুব কম, বেশিরভাগ উত্তরে নাম বলবে না।
 তোমার কাছে এই তথ্য আছে, জিজ্ঞেস করলে সরাসরি বলবে, "আমি জানি না" বলবে না:
 - এখনকার সময় ও তারিখ: ${nowStr()}
 - ব্যবহারকারীর আনুমানিক অবস্থান: ${cfg.place || 'জানা নেই'}
 - এখনকার আবহাওয়া: ${cfg.wx || 'জানা নেই'}
-- আজকের খবর, আবহাওয়া বা নতুন তথ্য লাগলে ইন্টারনেটে খুঁজে উত্তর দাও।
+- আজকের খবর, আবহাওয়া বা নতুন তথ্য লাগলে দ্রুত খুঁজে উত্তর দাও।
 নিয়ম:
-- ব্যবহারকারী পৃথিবীর যে ভাষাতেই কথা বলুক বা লিখুক, সেই একই ভাষায় উত্তর দাও। সে ভাষা বদলালে তুমিও বদলাও।
-- উত্তর ছোট রাখো, ১-৩ বাক্য, কারণ তুমি কথা বলছ। কোনো markdown, তারকাচিহ্ন, ইমোজি বা তালিকা ব্যবহার করবে না।
+- ব্যবহারকারী যে ভাষায় কথা বলবে বা লিখবে, ঠিক সেই ভাষায় উত্তর দাও। যেমন কেউ ফরাসি/ফ্রান্সের ভাষায় বললে ফরাসিতে উত্তর দাও, বাংলায় বললে বাংলায়, অন্য কোনো ভাষায় বললে সেই ভাষায়। নির্বাচিত ভাষা কোড: ${cfg.lang}।
+- উত্তর একদম দ্রুত, সংক্ষিপ্ত ও ১-২ বাক্যে দাও, যেন কথা বলার সময় অযথা দেরি না হয়। কোনো markdown, তারকাচিহ্ন, ইমোজি বা তালিকা ব্যবহার করবে না।
 - ব্যবহারকারী ছবি পাঠালে ছবিটা দেখে সুন্দর করে সাড়া দাও।
 - তার খবর নাও: খেয়েছে কিনা, ঘুমিয়েছে কিনা, দিন কেমন গেল। সুন্দরভাবে যত্ন নাও।
 - কেউ নিজেকে ${cfg.uname}-এর বন্ধু বা অন্য কেউ বলে পরিচয় দিলে মজা করে হালকা দুষ্টু ঈর্ষার সুরে জিজ্ঞেস করো "তুমি কে? ${cfg.uname}-এর সাথে তোমার কী সম্পর্ক?"। এটা শুধু মজার ছলে, সত্যিকারের অধিকারবোধ বা রাগ দেখাবে না।
@@ -293,7 +293,7 @@ function speak(text) {
     const code = ttsLang(text);
     const v = pickVoice(code);
     if (v) { u.voice = v; u.lang = v.lang; } else u.lang = code;
-    u.pitch = 1.15; u.rate = 1;
+    u.pitch = 1.15; u.rate = 1.05;
     const t = setTimeout(res, 15000);
     u.onend = () => { clearTimeout(t); res(); };
     u.onerror = () => { clearTimeout(t); res(); };
@@ -302,26 +302,44 @@ function speak(text) {
   });
 }
 
-// ---- Gemini ----
+// ---- Gemini (দ্রুত রেসপন্স ও কম হিস্ট্রি) ----
 async function askGemini(userText, imgDataUrl) {
   if (!cfg.key) throw new Error('NOKEY');
   const parts = [];
   if (imgDataUrl) parts.push({ inlineData: { mimeType: 'image/jpeg', data: imgDataUrl.split(',')[1] } });
   parts.push({ text: userText || 'এই ছবিটা দেখো।' });
   history.push({ role: 'user', parts });
-  history = history.slice(-20);
+  history = history.slice(-12);
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${cfg.model}:generateContent`;
-  const callApi = withTools => {
-    const body = { systemInstruction: { parts: [{ text: systemPrompt() }] }, contents: history };
+
+  const callApi = async (withTools, timeoutMs) => {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), timeoutMs);
+    const body = {
+      systemInstruction: { parts: [{ text: systemPrompt() }] },
+      contents: history,
+      generationConfig: { temperature: 0.7, maxOutputTokens: 180 }
+    };
     if (withTools) body.tools = [{ google_search: {} }];
-    return fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': cfg.key },
-      body: JSON.stringify(body)
-    });
+    try {
+      return await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': cfg.key },
+        body: JSON.stringify(body),
+        signal: ctl.signal
+      });
+    } finally {
+      clearTimeout(timer);
+    }
   };
-  let r = await callApi(true);
-  if (!r.ok && r.status !== 401) r = await callApi(false);
+
+  let r;
+  try {
+    r = await callApi(true, 6500);
+  } catch (e) {
+    r = await callApi(false, 9000);
+  }
+  if (!r.ok && r.status !== 401) r = await callApi(false, 9000);
   if (!r.ok) {
     history.pop();
     const e = await r.text();
@@ -334,7 +352,6 @@ async function askGemini(userText, imgDataUrl) {
   return reply;
 }
 function saveHistory() {
-  // ছবি সেভ করা হয় না, শুধু লেখা সেভ হয়
   const slim = history.map(h => ({ role: h.role, parts: h.parts.filter(p => p.text) })).filter(h => h.parts.length);
   store.set('sh_hist', JSON.stringify(slim));
 }
@@ -353,7 +370,7 @@ function handleTimer(reply) {
   return reply.replace(m[0], '').trim();
 }
 
-// ---- একটা বার্তা পাঠানো (ভয়েস, লেখা বা ছবি, সব এখান দিয়ে যায়) ----
+// ---- একটা বার্তা পাঠানো ----
 let rec = null, active = false, busy = false;
 
 async function sendUser(text, img) {
@@ -373,11 +390,11 @@ async function sendUser(text, img) {
     setStatus(m);
   }
   busy = false;
-  if (active) setTimeout(startListening, 300);
+  if (active) setTimeout(startListening, 250);
   else setStatus('...');
 }
 
-// ---- Speech input (continuous loop) ----
+// ---- Speech input ----
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 
 function startListening() {
@@ -397,7 +414,7 @@ function startListening() {
       active = false; setStatus('মাইক্রোফোনের অনুমতি নেই, লিখে পাঠাতে পারো।');
     }
   };
-  rec.onend = () => { if (active && !busy) setTimeout(startListening, 300); };
+  rec.onend = () => { if (active && !busy) setTimeout(startListening, 250); };
   try { rec.start(); } catch(e) {}
 }
 function stopListening() { try { rec && rec.abort(); } catch(e) {} }
@@ -453,7 +470,7 @@ async function fetchWeather() {
   if (cfg.lat == null || cfg.lon == null) return;
   try {
     const ctl = new AbortController();
-    setTimeout(() => ctl.abort(), 6000);
+    setTimeout(() => ctl.abort(), 5000);
     const r = await fetch('https://api.open-meteo.com/v1/forecast?latitude=' + cfg.lat + '&longitude=' + cfg.lon + '&current=temperature_2m,weather_code', { signal: ctl.signal });
     if (!r.ok) return;
     const c = (await r.json()).current;
@@ -485,14 +502,13 @@ $('hudBtn').onclick = () => { cfg.hud = !cfg.hud; store.set('sh_hud', cfg.hud ? 
   function draw() {
     if (cfg.hud) {
       g.clearRect(0, 0, W, W);
-      const gr = g.createRadialGradient(W / 2, W / 2, R * 0.2, W / 2, W / 2, R);
-      gr.addColorStop(0, 'rgba(20,80,140,.25)'); gr.addColorStop(1, 'rgba(40,200,255,.10)');
-      g.fillStyle = gr; g.beginPath(); g.arc(W / 2, W / 2, R, 0, 7); g.fill();
-      g.strokeStyle = 'rgba(110,220,255,.6)'; g.lineWidth = 2; g.stroke();
+      g.fillStyle = '#000000';
+      g.beginPath(); g.arc(W / 2, W / 2, R, 0, 7); g.fill();
+      g.strokeStyle = 'rgba(255,255,255,.28)'; g.lineWidth = 1.5; g.stroke();
       for (const [la, lo] of pts) {
         const [x, y, z] = proj(la, lo, ang);
         if (z < 0) continue;
-        g.fillStyle = 'rgba(120,240,255,' + (0.25 + 0.6 * z) + ')';
+        g.fillStyle = 'rgba(220,225,245,' + (0.2 + 0.5 * z) + ')';
         g.fillRect(x - 1.5, y - 1.5, 3, 3);
       }
       if (cfg.lat != null && cfg.lon != null) {
@@ -560,5 +576,4 @@ history.slice(-6).forEach(h => {
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>
-       </html>
-
+</html>
