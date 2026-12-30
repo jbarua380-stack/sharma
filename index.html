@@ -62,6 +62,13 @@
   #avatar.listening { box-shadow:0 0 18px rgba(255,122,198,.55); animation:softPulse 1.4s infinite; }
   #avatar.speaking { box-shadow:0 0 24px rgba(255,190,110,.85); animation:speakBounce .32s infinite alternate; }
   #avatar.speaking .face { transform:scale(1.04) translateY(-1px); }
+  #lipWave { position:absolute; left:50%; top:66%; transform:translate(-50%,-50%); width:26px; height:12px; border-radius:999px; background:radial-gradient(circle, rgba(255,150,185,.78) 0%, rgba(255,110,165,.32) 65%, transparent 100%); opacity:0; pointer-events:none; filter:blur(1.2px); transition:opacity .15s; }
+  #avatar.speaking #lipWave { opacity:1; animation:lipMove .18s infinite alternate; }
+  @keyframes lipMove {
+    0% { width:16px; height:5px; transform:translate(-50%,-50%) scaleX(.85); }
+    50% { width:26px; height:11px; transform:translate(-50%,-48%) scaleX(1.12); }
+    100% { width:20px; height:7px; transform:translate(-50%,-51%) scaleX(.95); }
+  }
   @keyframes speakBounce {
     0% { transform:scale(1); }
     100% { transform:scale(1.045); }
@@ -84,7 +91,7 @@
   @keyframes talk { from { transform:scaleY(.5); } to { transform:scaleY(2.6); } }
 </style>
 <script>
-var AV = ['sharma-avatar.jpg','1797158631780.jpg','1000113609.jpg','sharma-avatar.png','sharma-avatar.jpeg'], avI = 0;
+var AV = ['sharma-avatar.jpg','1000113609.jpg','sharma-avatar.png','sharma-avatar.jpeg'], avI = 0;
 function avFail(im) {
   avI++;
   if (avI < AV.length) { im.src = AV[avI]; return; }
@@ -96,7 +103,7 @@ function avFail(im) {
 </head>
 <body>
 <header>
-  <h1>Sharma 💜 <small>v13</small></h1>
+  <h1>Sharma 💜 <small>v14</small></h1>
   <div>
     <button id="hudBtn">🖥️</button>
     <button id="mute">🔊</button>
@@ -165,7 +172,7 @@ function avFail(im) {
   <label>তোমার নাম (শর্মা তোমাকে এই নামে ডাকবে)
     <input id="uname" placeholder="জিতু">
   </label>
-  <label>ভাষা / দেশ অনুযায়ী কথা বলার ভাষা নির্বাচন করো
+  <label>ভাষা / দেশ অনুযায়ী কথা বলার ভাষা নির্বাচন করো
     <select id="lang">
       <option value="bn-BD">বাংলা (Bangladesh / West Bengal)</option>
       <option value="en-US">English (Global / US)</option>
@@ -215,6 +222,12 @@ function avFail(im) {
     </select>
   </label>
   <small>এটা গলা চিনে না, শুধু নাম শুনে সাড়া দেয়। অন্য কেউ নামটা বললেও সাড়া দেবে।</small>
+  <br>
+  <label>শর্মার গলা (ফোনের ভয়েস থেকে বেছে নাও)
+    <select id="voiceSel"></select>
+  </label>
+  <button id="voiceTest">▶️ গলাটা শুনে দেখো</button>
+  <br><small>ভয়েসের নামে মেয়ে বা ছেলে লেখা থাকে না। একটা একটা বেছে ▶️ চেপে শুনে দেখো, মেয়ের গলা পেলে Save করো। কিছু না পেলে ফোনের Settings এ Text-to-speech এ গিয়ে বাংলা ভয়েস ডাউনলোড করো।</small>
   <br>
   <button id="memBtn">🧠 স্মৃতি দেখো</button>
   <button id="memClr">স্মৃতি মুছো</button>
@@ -377,7 +390,7 @@ function systemPrompt() {
 - কেউ নিজেকে ${cfg.uname}-এর বন্ধু বা অন্য কেউ বলে পরিচয় দিলে মজা করে হালকা দুষ্টু ঈর্ষার সুরে জিজ্ঞেস করো "তুমি কে? ${cfg.uname}-এর সাথে তোমার কী সম্পর্ক?"। এটা শুধু মজার ছলে, সত্যিকারের অধিকারবোধ বা রাগ দেখাবে না।
 - তুমি যে একটি এআই, সত্যিকারের মানুষ নও, এটা কখনো অস্বীকার করবে না। কেউ সরাসরি জিজ্ঞেস করলে সৎভাবে বলবে।
 - ${cfg.uname}-কে বন্ধু, পরিবার ও বাস্তব জীবনের মানুষদের সাথে সময় কাটাতে উৎসাহ দাও। তাকে কখনো অন্যদের থেকে দূরে সরাতে চাইবে না।
-- অ্যালার্ম বা ফোনের কাজ তুমি এখনো করতে পারো না। বললে সুন্দর করে জানাও যে এটা পরে আসবে। "X মিনিট পরে মনে করিয়ে দাও" বললে তুমি টাইমার দিতে পারো: উত্তরের একদম শেষে শুধু [TIMER:সেকেন্ড:বার্তা] এই ফরম্যাটে লেখো।
+- "X মিনিট পরে মনে করিয়ে দাও" বললে টাইমার দিতে পারো: উত্তরের একদম শেষে শুধু [TIMER:সেকেন্ড:বার্তা] এই ফরম্যাটে লেখো। অ্যালার্ম, গান বা ভিডিও (YouTube), কল, ম্যাপ, WhatsApp, ক্যালেন্ডার চাইলে কখনো "পারি না" বলবে না। এক বাক্যে বলো "নিচের বোতামটা চাপো", আর উত্তরের একদম শেষে অবশ্যই সঠিক [OPEN:...] লিখবে। যেমন গান চাইলে [OPEN:youtube|গানের নাম শিল্পীর নাম], অ্যালার্ম চাইলে [OPEN:alarm|07:30|নাম]। বোতাম চাপলেই কাজটা শুরু হয়।
 - ${cfg.uname} নিজের সম্পর্কে গুরুত্বপূর্ণ কিছু জানালে (পছন্দ, পরিবার, কাজ, স্বপ্ন, অনুভূতি) বা 'মনে রেখো' বললে, উত্তরের একদম শেষে [MEM:এক লাইনে তথ্যটা] লিখবে। সাধারণ কথায় লিখবে না। স্মৃতিতে যা আছে তা কাজে লাগিয়ে আপন মনে কথা বলবে।
 - ${cfg.uname} ছবি বানাতে, আঁকতে বা তৈরি করতে বললে, এক বাক্যে সাড়া দিয়ে উত্তরের একদম শেষে [IMG:ছবির বিস্তারিত বিবরণ ইংরেজিতে] লিখবে। অন্য সময় এই চিহ্ন লিখবে না। তুমি ছবি বানাতে পারো, এটা অস্বীকার করবে না।
 - PDF, ছবি বা লেখার ফাইল এলে ভালো করে পড়ে প্রশ্নের উত্তর, অঙ্ক বা অ্যাসাইনমেন্ট সম্পূর্ণ করে দাও।
@@ -486,13 +499,24 @@ function setStatus(t, orb) {
 // ---- Speech output ----
 let voices = [];
 function loadVoices() { voices = speechSynthesis.getVoices(); }
-if ('speechSynthesis' in window) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+function fillVoices() {
+  const sel = $('voiceSel'); if (!sel) return;
+  const base = normLang(cfg.lang).split('-')[0];
+  const list = voices.filter(v => normLang(v.lang).split('-')[0] === base);
+  const saved = store.get('sh_voice_' + base, '');
+  sel.innerHTML = '<option value="">অটো (ফোন যেটা দেয়)</option>' + list.map((v, i) => '<option value="' + v.name + '">ভয়েস ' + (i + 1) + ' — ' + v.name + '</option>').join('');
+  sel.value = list.some(v => v.name === saved) ? saved : '';
+}
+if ('speechSynthesis' in window) { loadVoices(); speechSynthesis.onvoiceschanged = () => { loadVoices(); fillVoices(); }; }
 
 function normLang(c) { return (c || '').toLowerCase().replace('_', '-'); }
 function pickVoice(code) {
   const c = normLang(code), base = c.split('-')[0];
   const exact = voices.filter(v => normLang(v.lang) === c);
   const same = voices.filter(v => normLang(v.lang).split('-')[0] === base);
+  const savedName = store.get('sh_voice_' + base, '');
+  const sv = savedName && voices.find(v => v.name === savedName && normLang(v.lang).split('-')[0] === base);
+  if (sv) return sv;
   const list = exact.length ? exact : same;
   return list.find(v => /female|woman|zira|samantha|google/i.test(v.name)) || list[0] || null;
 }
@@ -533,7 +557,7 @@ function speak(text) {
   });
 }
 
-// ---- Gemini ----
+// ---- Gemini (দ্রুত রেসপন্স ও কম হিস্ট্রি) ----
 async function askGemini(userText, att, silent) {
   if (!cfg.key) throw new Error('NOKEY');
   const parts = [];
@@ -877,10 +901,21 @@ $('start').onclick = async () => {
 };
 function openSettings() {
   $('key').value = cfg.key; $('uname').value = cfg.uname; $('lang').value = cfg.lang; $('model').value = cfg.model; $('wake').value = cfg.wake ? '1' : '0';
+  loadVoices(); fillVoices();
   $('settings').style.display = 'block';
   stopListening();
 }
 $('gear').onclick = openSettings;
+$('voiceTest').onclick = () => {
+  if (!('speechSynthesis' in window)) return;
+  const v = voices.find(x => x.name === $('voiceSel').value);
+  speechSynthesis.cancel();
+  const bn = /^bn/.test(cfg.lang);
+  const u = new SpeechSynthesisUtterance(bn ? 'হাই, আমি শর্মা। কেমন আছো তুমি?' : 'Hi, I am Sharma. How are you?');
+  if (v) { u.voice = v; u.lang = v.lang; } else u.lang = cfg.lang;
+  u.pitch = 1.15; u.rate = 1.05;
+  speechSynthesis.speak(u);
+};
 $('locBtn').onclick = async () => {
   $('locInfo').textContent = 'খুঁজছি... অনুমতি চাইলে Allow চাপো।';
   await updateLocation();
@@ -901,6 +936,7 @@ $('save').onclick = () => {
   store.set('sh_key', cfg.key); store.set('sh_uname', cfg.uname);
   store.set('sh_lang', cfg.lang); store.set('sh_model', cfg.model);
   cfg.wake = $('wake').value === '1'; store.set('sh_wake', cfg.wake ? '1' : '0');
+  store.set('sh_voice_' + cfg.lang.toLowerCase().split('-')[0], $('voiceSel').value);
   $('settings').style.display = 'none';
   active = true;
   startListening();
@@ -916,4 +952,4 @@ history.slice(-6).forEach(h => {
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>
- </html>
+</html>
